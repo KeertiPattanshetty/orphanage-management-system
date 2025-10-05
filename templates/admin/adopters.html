@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}Adoption Requests - Orphanage Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Adoption Requests</h2>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <ul class="nav nav-tabs mb-3" id="requestTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab" aria-selected="true">Pending</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="approved-tab" data-bs-toggle="tab" data-bs-target="#approved" type="button" role="tab" aria-selected="false">Approved</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected" type="button" role="tab" aria-selected="false">Rejected</button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="requestTabsContent">
+            <!-- Pending Requests -->
+            <div class="tab-pane fade show active" id="pending" role="tabpanel" aria-labelledby="pending-tab">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Child Name</th>
+                                <th>Adopter Name</th>
+                                <th>Contact</th>
+                                <th>Request Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set pending_requests = adoption_requests|selectattr('status', 'equalto', 'pending')|list %}
+                            {% for request in pending_requests %}
+                            <tr>
+                                <td>{{ request.id }}</td>
+                                <td>{{ request.child.name }}</td>
+                                <td>{{ request.adopter_name }}</td>
+                                <td>{{ request.adopter_phone }}</td>
+                                <td>{{ request.request_date.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#viewModal{{ request.id }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <a href="{{ url_for('handle_adoption_request', id=request.id, action='approve') }}" class="btn btn-sm btn-outline-success" onclick="return confirm('Are you sure you want to approve this adoption request?')">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                        <a href="{{ url_for('handle_adoption_request', id=request.id, action='reject') }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to reject this adoption request?')">
+                                            <i class="fas fa-times"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            {% if not pending_requests %}
+                            <tr>
+                                <td colspan="6" class="text-center">No pending adoption requests.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Approved Requests -->
+            <div class="tab-pane fade" id="approved" role="tabpanel" aria-labelledby="approved-tab">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Child Name</th>
+                                <th>Adopter Name</th>
+                                <th>Contact</th>
+                                <th>Request Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set approved_requests = adoption_requests|selectattr('status', 'equalto', 'approved')|list %}
+                            {% for request in approved_requests %}
+                            <tr>
+                                <td>{{ request.id }}</td>
+                                <td>{{ request.child.name }}</td>
+                                <td>{{ request.adopter_name }}</td>
+                                <td>{{ request.adopter_phone }}</td>
+                                <td>{{ request.request_date.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#viewModal{{ request.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            {% if not approved_requests %}
+                            <tr>
+                                <td colspan="6" class="text-center">No approved adoption requests.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Rejected Requests -->
+            <div class="tab-pane fade" id="rejected" role="tabpanel" aria-labelledby="rejected-tab">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Child Name</th>
+                                <th>Adopter Name</th>
+                                <th>Contact</th>
+                                <th>Request Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set rejected_requests = adoption_requests|selectattr('status', 'equalto', 'rejected')|list %}
+                            {% for request in rejected_requests %}
+                            <tr>
+                                <td>{{ request.id }}</td>
+                                <td>{{ request.child.name }}</td>
+                                <td>{{ request.adopter_name }}</td>
+                                <td>{{ request.adopter_phone }}</td>
+                                <td>{{ request.request_date.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#viewModal{{ request.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            {% if not rejected_requests %}
+                            <tr>
+                                <td colspan="6" class="text-center">No rejected adoption requests.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal for All Requests -->
+{% for request in adoption_requests %}
+<div class="modal fade" id="viewModal{{ request.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Adoption Request Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Child Information</h6>
+                        <p><strong>Name:</strong> {{ request.child.name }}</p>
+                        <p><strong>Age:</strong> {{ request.child.age }}</p>
+                        <p><strong>Gender:</strong> {{ request.child.gender }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Adopter Information</h6>
+                        <p><strong>Name:</strong> {{ request.adopter_name }}</p>
+                        <p><strong>Address:</strong> {{ request.adopter_address }}</p>
+                        <p><strong>Phone:</strong> {{ request.adopter_phone }}</p>
+                    </div>
+                </div>
+                <hr>
+                <h6>Reason for Adoption</h6>
+                <p>{{ request.reason or 'No reason provided.' }}</p>
+                
+                <hr>
+                <h6>Status</h6>
+                {% if request.status == 'pending' %}
+                <p><span class="badge bg-warning text-dark">Pending</span></p>
+                {% elif request.status == 'approved' %}
+                <p><span class="badge bg-success">Approved</span></p>
+                {% elif request.status == 'rejected' %}
+                <p><span class="badge bg-danger">Rejected</span></p>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                {% if request.status == 'pending' %}
+                <a href="{{ url_for('handle_adoption_request', id=request.id, action='approve') }}" class="btn btn-success">Approve</a>
+                <a href="{{ url_for('handle_adoption_request', id=request.id, action='reject') }}" class="btn btn-danger">Reject</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

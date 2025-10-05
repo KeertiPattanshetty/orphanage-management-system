@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Adopt a Child | Orphanage Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .child-card {
+        transition: transform 0.3s;
+    }
+    .child-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .child-img-placeholder {
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="my-4">Adopt a Child</h2>
+    
+    <div class="alert alert-info mb-4">
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>How adoption works:</strong> Browse children profiles, submit your request, and our staff will review your application and contact you for further process.
+    </div>
+    
+    {% if children %}
+    <div class="row g-4">
+        {% for child in children %}
+        <div class="col-md-4">
+            <div class="card child-card h-100">
+                <div class="child-img-placeholder">
+                    <i class="fas fa-child fa-5x text-primary"></i>
+                </div>
+                <div class="card-body">
+                    <h4 class="card-title">{{ child.name }}</h4>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="badge bg-primary">Age: {{ child.age }}</span>
+                        <span class="badge bg-info">{{ child.gender }}</span>
+                    </div>
+                    <p><strong>Background:</strong> {{ child.background }}</p>
+                    <p><strong>Medical Condition:</strong> {{ child.medical_condition }}</p>
+                    <p><strong>At Orphanage Since:</strong> {{ child.admission_date.strftime('%Y-%m-%d') }}</p>
+                    
+                    <button type="button" class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#adoptModal{{ child.id }}">
+                        Apply to Adopt
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Adoption Modal for each child -->
+        <div class="modal fade" id="adoptModal{{ child.id }}" tabindex="-1" aria-labelledby="adoptModalLabel{{ child.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title" id="adoptModalLabel{{ child.id }}">Adoption Request for {{ child.name }}</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="{{ url_for('adopt_child', child_id=child.id) }}" method="POST">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Your Full Name</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Your Address</label>
+                                <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="reason" class="form-label">Why do you want to adopt this child?</label>
+                                <textarea class="form-control" id="reason" name="reason" rows="5" placeholder="Tell us about your motivation, family situation, and how you plan to care for the child..." required></textarea>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="agree" required>
+                                <label class="form-check-label" for="agree">
+                                    I confirm all information provided is accurate and I agree to background checks as part of the adoption process.
+                                </label>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">Submit Adoption Request</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+        No children are currently available for adoption.
+    </div>
+    {% endif %}
+    
+    <div class="card mt-5">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Adoption Process</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 text-center mb-3 mb-md-0">
+                    <div class="bg-light rounded-circle mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <h2 class="mb-0">1</h2>
+                    </div>
+                    <h5 class="mt-3">Application</h5>
+                    <p>Submit your adoption request online</p>
+                </div>
+                <div class="col-md-3 text-center mb-3 mb-md-0">
+                    <div class="bg-light rounded-circle mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <h2 class="mb-0">2</h2>
+                    </div>
+                    <h5 class="mt-3">Interview</h5>
+                    <p>Meet with our staff for an initial interview</p>
+                </div>
+                <div class="col-md-3 text-center mb-3 mb-md-0">
+                    <div class="bg-light rounded-circle mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <h2 class="mb-0">3</h2>
+                    </div>
+                    <h5 class="mt-3">Home Visit</h5>
+                    <p>Our team will visit your home and verify details</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="bg-light rounded-circle mx-auto d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <h2 class="mb-0">4</h2>
+                    </div>
+                    <h5 class="mt-3">Finalization</h5>
+                    <p>Complete legal paperwork and welcome your child home</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

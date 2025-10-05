@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}Make a Donation | Orphanage Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .donation-tier {
+        transition: transform 0.3s, box-shadow 0.3s;
+        cursor: pointer;
+    }
+    .donation-tier:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .donation-tier.selected {
+        border: 2px solid #0d6efd;
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    .contact-card {
+        transition: transform 0.3s;
+    }
+    .contact-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="my-4">Make a Donation</h2>
+    
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Donation Form</h4>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('donor_page') }}" method="POST">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Your Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        
+                        <!-- Donation Tiers -->
+                        <div class="mb-3">
+                            <label class="form-label">Select Donation Amount</label>
+                            <div class="row g-3" id="donationTiers">
+                                <div class="col-6 col-md-3">
+                                    <div class="card donation-tier text-center p-3" data-amount="10">
+                                        <h3>RS 500</h3>
+                                        <p class="mb-0">Basic Support</p>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="card donation-tier text-center p-3" data-amount="25">
+                                        <h3>RS 1000</h3>
+                                        <p class="mb-0">Bronze Donor</p>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="card donation-tier text-center p-3" data-amount="50">
+                                        <h3>RS 5000</h3>
+                                        <p class="mb-0">Silver Donor</p>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="card donation-tier text-center p-3" data-amount="100">
+                                        <h3>RS 10000</h3>
+                                        <p class="mb-0">Gold Donor</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="amount" class="form-label">Custom Amount (RS)</label>
+                            <input type="number" class="form-control" id="amount" name="amount" min="1" step="0.01" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message (Optional)</label>
+                            <textarea class="form-control" id="message" name="message" rows="3" placeholder="Share why you're making this donation..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="anonymous">
+                                <label class="form-check-label" for="anonymous">
+                                    Make this donation anonymous
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="newsletter">
+                                <label class="form-check-label" for="newsletter">
+                                    Subscribe to our newsletter
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-heart me-2"></i>Donate Now
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-5">
+            <!-- Impact Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Your Impact</h4>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3">
+                            <i class="fas fa-utensils fa-2x text-success"></i>
+                        </div>
+                        <div>
+                            <h5>RS 500 provides</h5>
+                            <p class="mb-0">Meals for a child for one week</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3">
+                            <i class="fas fa-book fa-2x text-primary"></i>
+                        </div>
+                        <div>
+                            <h5>RS 1000 provides</h5>
+                            <p class="mb-0">School supplies and books for a month</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3">
+                            <i class="fas fa-heartbeat fa-2x text-danger"></i>
+                        </div>
+                        <div>
+                            <h5>RS 5000 provides</h5>
+                            <p class="mb-0">Medical care and checkups</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-home fa-2x text-warning"></i>
+                        </div>
+                        <div>
+                            <h5>RS 10000 provides</h5>
+                            <p class="mb-0">Housing and facility improvements</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contact Information -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">Staff Contacts</h4>
+                </div>
+                <div class="card-body">
+                    {% for contact in staff_contacts %}
+                    <div class="card contact-card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ contact.name }}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">{{ contact.position }}</h6>
+                            <p class="card-text mb-1">
+                                <i class="fas fa-phone-alt me-2"></i>{{ contact.phone }}
+                            </p>
+                            <p class="card-text">
+                                <i class="fas fa-envelope me-2"></i>{{ contact.email }}
+                            </p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle donation tier selection
+        const tiers = document.querySelectorAll('.donation-tier');
+        const amountInput = document.getElementById('amount');
+        
+        tiers.forEach(function(tier) {
+            tier.addEventListener('click', function() {
+                // Remove selected class from all tiers
+                tiers.forEach(t => t.classList.remove('selected'));
+                
+                // Add selected class to clicked tier
+                this.classList.add('selected');
+                
+                // Update amount input
+                amountInput.value = this.dataset.amount;
+            });
+        });
+    });
+</script>
+{% endblock %}

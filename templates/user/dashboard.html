@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">User Dashboard</h2>
+    
+    <div class="row">
+        <!-- Adoption Requests Card -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">My Adoption Requests</h5>
+                    <p class="card-text">View and track your adoption requests.</p>
+                    {% if pending_requests > 0 %}
+                    <span class="badge bg-warning text-dark mb-2">
+                        {{ pending_requests }} Pending Request{% if pending_requests > 1 %}s{% endif %}
+                    </span>
+                    {% endif %}
+                    <a href="{{ url_for('my_adoption_requests') }}" class="btn btn-primary mt-2">View Requests</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Adopt a Child Card -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Adopt a Child</h5>
+                    <p class="card-text">Browse children available for adoption and make a request.</p>
+                    <a href="{{ url_for('adopter_page') }}" class="btn btn-primary mt-2">Browse Children</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Make a Donation Card -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Make a Donation</h5>
+                    <p class="card-text">Support our orphanage with a financial contribution.</p>
+                    <a href="{{ url_for('donor_page') }}" class="btn btn-primary mt-2">Donate Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <h5>Welcome to the Orphanage Management System!</h5>
+        <p>Thank you for being part of our community. Here you can adopt a child, make donations, and track your adoption requests.</p>
+    </div>
+</div>
+{% endblock %}
